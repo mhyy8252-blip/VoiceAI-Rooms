@@ -163,3 +163,13 @@
 - [ ] لم يتم بعد تأكيد تشغيل مكالمة صوتية فعلية أو اتصال Supabase من متصفح حقيقي.
 - [ ] لم يتم نشر المشروع إلى Vercel من حساب المستخدم.
 - [ ] يلزم فحص JavaScript وملفات ZIP قبل التسليم النهائي.
+
+
+### تحديث 2026-12-01 — دمج Metered Open Relay TURN (بانتظار إعداد الحساب)
+- [x] إضافة Vercel Function `/api/turn-credentials` لجلب بيانات ICE من Metered مع إبقاء مفتاح الخدمة في متغيرات البيئة على الخادم.
+- [x] حماية نقطة API بالتحقق من جلسة Supabase قبل إصدار بيانات TURN.
+- [x] تعديل PeerJS ليحمّل TURN ICE servers قبل إنشاء اتصال الإشارة.
+- [ ] إنشاء حساب Metered مجاني والحصول على اسم التطبيق ومفتاح TURN API.
+- [ ] إضافة `METERED_APP_NAME` و`METERED_TURN_API_KEY` إلى Environment Variables في Vercel ثم إعادة النشر.
+- [ ] اختبار ICE relay والصوت فعلياً بين هاتفين على شبكتين مختلفتين.
+- **الحصة المعلنة للخدمة:** 20 GB TURN شهرياً مجاناً؛ ليست غير محدودة. المرجع: https://www.metered.ca/tools/openrelay/
