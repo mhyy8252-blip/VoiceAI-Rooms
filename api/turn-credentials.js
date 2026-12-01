@@ -11,6 +11,10 @@ module.exports = async function handler(req, res) {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return res.status(401).json({ error: 'يجب تسجيل الدخول أولاً' });
 
+  if (process.env.METERED_TURN_ENABLED !== 'true') {
+    return res.status(503).json({ error: 'TURN is disabled; using direct STUN connection only' });
+  }
+
   const appName = process.env.METERED_APP_NAME;
   const apiKey = process.env.METERED_TURN_API_KEY;
   if (!appName || !apiKey) {
