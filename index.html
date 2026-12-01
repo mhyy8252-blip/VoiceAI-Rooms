@@ -129,7 +129,7 @@ async function setupPeer(){
   peer.on('disconnected',()=>{toast('انقطع اتصال الإشارة، جارٍ إعادة الاتصال…');try{peer.reconnect()}catch(e){console.warn(e)}});
   peer.on('close',()=>{peerReadyId=null});
   peer.on('error',e=>{console.warn('PeerJS',e);if(e.type==='unavailable-id')toast('معرّف الصوت مستخدم، أعد دخول الغرفة');else toast('تعذر الاتصال بخادم الصوت؛ تحقق من الإنترنت')});
- }catch(e){console.error('PeerJS setup',e);toast('تعذر تشغيل نظام الصوت')}
+ }catch(e){console.error('PeerJS setup',e);toast(e?.message||'تعذر تشغيل نظام الصوت')}
 }
 async function getTurnIceServers(){
  if(!sb)throw new Error('يجب تسجيل الدخول لتفعيل خادم الصوت');
