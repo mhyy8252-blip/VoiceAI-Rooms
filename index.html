@@ -111,7 +111,9 @@ async function setupPeer(){
  try{
   const safe=(me.uid||me.email.replace(/[^a-z0-9]/gi,'' )).slice(0,16);
   peerId='lr-'+currentRoom.id.replace(/[^a-z0-9-]/gi,'').slice(0,14)+'-'+safe+'-'+Math.random().toString(36).slice(2,7);
-  peer=new Peer(peerId,PEER_OPTIONS);
+  const turnIceServers=await getTurnIceServers();
+  const peerOptions={...PEER_OPTIONS,config:{...PEER_OPTIONS.config,iceServers:[...PEER_OPTIONS.config.iceServers,...turnIceServers]}};
+  peer=new Peer(peerId,peerOptions);
   peer.on('open',async id=>{peerReadyId=id;await publishRoomPresence();toast('تم الاتصال بخادم الصوت')});
   peer.on('call',async call=>{
    try{
@@ -128,6 +130,16 @@ async function setupPeer(){
   peer.on('close',()=>{peerReadyId=null});
   peer.on('error',e=>{console.warn('PeerJS',e);if(e.type==='unavailable-id')toast('معرّف الصوت مستخدم، أعد دخول الغرفة');else toast('تعذر الاتصال بخادم الصوت؛ تحقق من الإنترنت')});
  }catch(e){console.error('PeerJS setup',e);toast('تعذر تشغيل نظام الصوت')}
+}
+async function getTurnIceServers(){
+ if(!sb)throw new Error('يجب تسجيل الدخول لتفعيل خادم الصوت');
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session?.access_token)throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مرة أخرى');
+ const response=await fetch('/api/turn-credentials',{headers:{Authorization:`Bearer ${session.access_token}`},cache:'no-store'});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||'تعذر جلب بيانات خادم TURN');
+ if(!Array.isArray(payload.iceServers)||!payload.iceServers.length)throw new Error('لم تصل بيانات TURN صالحة');
+ return payload.iceServers;
 }
 async function ensureAudioStream(){
  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Microphone requires HTTPS');
