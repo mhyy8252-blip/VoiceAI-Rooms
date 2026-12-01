@@ -111,7 +111,8 @@ async function setupPeer(){
  try{
   const safe=(me.uid||me.email.replace(/[^a-z0-9]/gi,'' )).slice(0,16);
   peerId='lr-'+currentRoom.id.replace(/[^a-z0-9-]/gi,'').slice(0,14)+'-'+safe+'-'+Math.random().toString(36).slice(2,7);
-  const turnIceServers=await getTurnIceServers();
+  let turnIceServers=[];
+  try{turnIceServers=await getTurnIceServers();console.info('TURN credentials loaded')}catch(turnError){console.warn('TURN unavailable; continuing with STUN only:',turnError);toast('خدمة TURN غير متاحة حالياً؛ نحاول الاتصال المباشر')}
   const peerOptions={...PEER_OPTIONS,config:{...PEER_OPTIONS.config,iceServers:[...PEER_OPTIONS.config.iceServers,...turnIceServers]}};
   peer=new Peer(peerId,peerOptions);
   peer.on('open',async id=>{peerReadyId=id;await publishRoomPresence();toast('تم الاتصال بخادم الصوت')});
